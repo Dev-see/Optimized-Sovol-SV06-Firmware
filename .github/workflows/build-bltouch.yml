@@ -1,0 +1,24 @@
+name: Build SV06 BLTouch firmware
+on:
+  push:
+    branches: [bltouch]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install platformio
+      - name: Build
+        run: pio run -e STM32F103RET6_sovol_maple
+      - name: Give the bin a unique name
+        run: |
+          f=$(find .pio/build -name "*.bin" | head -1)
+          cp "$f" "sv06_bltouch_$(date +%m%d%H%M).bin"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sv06-firmware
+          path: sv06_bltouch_*.bin
