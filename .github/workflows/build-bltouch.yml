@@ -3,6 +3,8 @@ on:
   push:
     branches: [bltouch]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -22,3 +24,10 @@ jobs:
         with:
           name: sv06-firmware
           path: sv06_bltouch_*.bin
+      - name: Publish as a Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          f=$(ls sv06_bltouch_*.bin | head -1)
+          tag="bltouch-$(date +%Y%m%d-%H%M%S)"
+          gh release create "$tag" "$f" --title "SV06 BLTouch firmware $tag" --notes "Marlin 2.0.9.2 build with BLTouch enabled. Copy the .bin to a FAT32 SD card and power-cycle."
